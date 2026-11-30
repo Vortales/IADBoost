@@ -46,8 +46,10 @@ class BaseInventoryTests(unittest.TestCase):
                 url = data.get("norm_url") or data["url"]
                 self.assertNotIn(url, sources)
                 sources.add(url)
-        self.assertEqual(parsed_dates.count("2026-11-15"), 44)
-        self.assertEqual(parsed_dates.count("2026-11-18"), 8)
+        self.assertEqual(parsed_dates.count("2026-11-30"), 51)
+        self.assertEqual(parsed_dates.count("2026-11-22"), 1)
+        self.assertTrue((BASE / "Внутренний устав Los Santos County Sheriff Department.json").exists())
+        self.assertFalse((BASE / "Устав Los Santos County Sheriff Department.json").exists())
         self.assertFalse((BASE / "Конституционный закон «О нормативных правовых актах штата Сан-Андреас».json").exists())
 
     def test_billkit_loads_base_relative_to_the_checkout(self):

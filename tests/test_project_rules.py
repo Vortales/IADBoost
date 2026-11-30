@@ -29,7 +29,7 @@ class RulesSnapshotTests(unittest.TestCase):
                 data = json.loads(path.read_text(encoding="utf-8"))
                 self.assertTrue(data["sections"])
                 self.assertTrue(data["posts"][0]["text"].strip())
-                self.assertRegex(data["parsed_at"], r"^2026-11-(15|18) ")
+                self.assertRegex(data["parsed_at"], r"^2026-11-30 ")
                 url = data.get("norm_url") or data["url"]
                 self.assertTrue(url.startswith("https://"))
                 self.assertNotIn(url, urls)

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Рабочий пакет ACT. 301-303 и побайтное сохранение перенесённых документов."""
+"""Рабочий пакет ACT. 301-312 и побайтное сохранение перенесённых документов."""
 import hashlib
 import re
 import sys
@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import build_act303 as territory
 import build_acts301_302 as releases
+import build_acts304_312 as additions
 
 ARCHIVE = ROOT / "Архив/Законопроекты 299-300 и 304-307 (перенесены в архив)"
 ACTIVE = ROOT / "Законопроекты"
@@ -42,21 +43,22 @@ def manifest_files():
 
 
 class ActiveBillsAndArchiveTests(unittest.TestCase):
-    def test_only_301_302_303_and_template_are_active(self):
+    def test_301_to_312_and_template_are_active(self):
         expected = {
             "Законопроекты 301 - освобождение и выход",
             "Законопроекты 302 - вызов и статус начальства",
             "Законопроекты 303 - режим территорий",
             "_ШАБЛОН",
-        }
+        } | {spec.folder for spec in additions.specs()}
         self.assertEqual({p.name for p in ACTIVE.iterdir() if p.is_dir()}, expected)
-        for number in (301, 302, 303):
+        for number in range(301, 313):
             directory = next(ACTIVE.glob(f"Законопроекты {number} - *"))
             files = list(directory.glob("*.docx"))
             self.assertEqual(len(files), 1)
             self.assertTrue(files[0].name.startswith(f"ACT.{number}."))
             self.assertEqual(Document(files[0]).paragraphs[0].text, f"ACT. {number}")
-            self.assertEqual(digest(files[0]), ACTIVE_HASHES[number])
+            if number in ACTIVE_HASHES:
+                self.assertEqual(digest(files[0]), ACTIVE_HASHES[number])
             self.assertTrue((directory / "ПОЯСНЕНИЕ К ПАПКЕ.md").is_file())
 
     def test_six_archived_folders_and_original_bytes(self):

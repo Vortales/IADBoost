@@ -4,6 +4,7 @@ from make_senat_results_24_12 import (
     COMPLETED,
     OPEN,
     NOTES,
+    SPEAKER_CHANGE,
     result_bbcode,
     result_markdown,
     validate_source,
@@ -18,24 +19,41 @@ class SenateResults2412Tests(unittest.TestCase):
 
     def test_completed_vote_totals_are_consistent(self):
         for poll in COMPLETED:
-            if poll.key in {"speaker", "vice-speaker"}:
-                counts = [int(part.rsplit("—", 1)[1].strip()) for part in poll.counts.split(";")]
-            else:
-                counts = [int(part.rsplit("—", 1)[1].strip()) for part in poll.counts.split(";")]
+            counts = [int(part.rsplit("—", 1)[1].strip()) for part in poll.counts.split(";")]
             self.assertEqual(sum(counts), poll.total, poll.key)
 
-    def test_open_polls_are_not_misrepresented_as_final_results(self):
+    def test_open_polls_are_separate_and_have_estimated_closing_times(self):
         completed_keys = {poll.key for poll in COMPLETED}
         self.assertTrue({"337", "340"}.isdisjoint(completed_keys))
-        self.assertTrue(all("Опрос открыт" in poll.status for poll in OPEN))
+        self.assertEqual([poll.key for poll in OPEN], ["340", "337"])
+        self.assertEqual(OPEN[0].time_label, "16:15:08 / ≈25.12.2026 14:15")
+        self.assertEqual(OPEN[1].time_label, "16:25:50 / ≈25.12.2026 15:26")
+        self.assertTrue(all("Открыт на момент закрытия заседания" == poll.status for poll in OPEN))
+
+    def test_official_format_uses_date_emphasis_and_avoids_process_notes(self):
+        markdown = result_markdown()
+        bbcode = result_bbcode()
+        self.assertIn("***24 декабря 2026 года***", markdown)
+        self.assertIn("OFFICE of THE SPEAKER of THE SENATE", bbcode)
+        self.assertIn("24 декабря 2026 года", bbcode)
+        for text in (markdown, bbcode):
+            lowered = text.lower()
+            for term in ("экспорт", "выгрузк", "docx", "download_error", "jsonl", "парсинг"):
+                self.assertNotIn(term, lowered)
+
+    def test_speaker_transition_reports_roles_and_applicable_rules(self):
+        text = " ".join(SPEAKER_CHANGE)
+        for term in ("Marcus Nomad", "Yad Montenegro", "10 голосов", "Статья 8", "статья 8.1",
+                     "статья 8.2", "статья 8.4", "статья 10", "Заместителя Спикера"):
+            self.assertIn(term, text)
 
     def test_summary_separates_poll_leader_from_legal_status(self):
         markdown = result_markdown()
         bbcode = result_bbcode()
         for text in (markdown, bbcode):
             self.assertIn("не устанавливает", text)
-            self.assertIn("ACT.337", text)
-            self.assertIn("ACT.340", text)
+            self.assertIn("ACT. 337", text)
+            self.assertIn("ACT. 340", text)
             self.assertIn("Merkyla Justice", text)
             self.assertIn("Marcus Nomad", text)
         self.assertNotIn("Принят Сенатом", markdown)
@@ -43,9 +61,9 @@ class SenateResults2412Tests(unittest.TestCase):
 
     def test_notes_do_not_conflate_speaker_and_vice_speaker_initiatives(self):
         joined = " ".join(NOTES)
-        self.assertIn("не тождественна", joined)
-        self.assertIn("Yad Montenegro", joined)
-        self.assertIn("отдельный акт", joined)
+        self.assertIn("не тождественно голосованию", joined)
+        self.assertIn("Merkyla Justice", joined)
+        self.assertIn("Marcus Nomad", joined)
 
 
 if __name__ == "__main__":

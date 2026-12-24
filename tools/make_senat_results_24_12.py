@@ -128,33 +128,37 @@ OPEN = (
     OpenPoll("340", "16:15:08", "25.12.2026 14:15",
              "ACT. 340 — изменения Конституционного закона «О судебной системе»",
              "За — 4; Против — 9; Воздержался — 0", 13,
-             "Открыт на момент закрытия заседания",
+             "Открыт",
              "ACT.340 | 2026-12-24 16:15:08Z | За=4; Против=9; Воздержался=0; всего=13 | Оставалось 22 ч.; ориентировочное завершение — 2026-12-25 около 14:15Z. Опрос открыт.",
              "https://docs.google.com/document/d/1WI1WLwp0q4-6n8s_H8lBZXH7tZ4kXx6q_fskSGJUVk8/edit?usp=sharing"),
     OpenPoll("337", "16:25:50", "25.12.2026 15:26",
              "ACT. 337 — проект об официальных наименованиях, почётных званиях и государственном протоколе",
              "За — 7; Против — 7; Воздержался — 0", 14,
-             "Открыт на момент закрытия заседания",
+             "Открыт",
              "ACT.337 | 2026-12-24 16:25:50Z | За=7; Против=7; Воздержался=0; всего=14 | Оставалось 23 ч.; ориентировочное завершение — 2026-12-25 около 15:26Z. Опрос открыт.",
              "https://forum.majestic-rp.ru/threads/proyekt-zakona-ob-ofitsial-nykh-naimenovaniyakh-pochetnykh-zvaniyakh-i-gosudarstvennom-protokole.3752779/"),
 )
 
+RESULT_ROWS = tuple(sorted((*COMPLETED, *OPEN), key=lambda poll: poll.time))
+
 INTRO = (
     "24 декабря 2026 года состоялось пленарное заседание Сената штата Сан-Андреас.",
-    "Ниже приведены результаты завершённых голосований и отдельно — опросы, оставшиеся открытыми к закрытию заседания. Для последних указано ориентировочное время завершения.",
+    "Все голосования приведены в одной хронологической таблице. Опросы, остававшиеся открытыми к закрытию заседания, помечены «Открыт»; время их завершения указано приблизительно.",
     "Временные отметки приведены по UTC. Число голосов само по себе не устанавливает явку, кворум или численность действующих сенаторов.",
 )
 
 SPEAKER_CHANGE = (
     "В голосовании о выборе Спикера Yad Montenegro получил 10 голосов, Pravik Killa — 7, Marcus Nomad — 0. По голосованию о выборе Вице-Спикера Marcus Nomad получил 9 голосов, Merkyla Justice — 5. По состоянию на конец заседания Yad Montenegro указан Спикером, Marcus Nomad — Вице-Спикером.",
-    "Статья 8 Конституционного закона «О Сенате штата Сан-Андреас» предусматривает избрание Спикера и освобождение его от должности голосованием на заседании Сената. Срок полномочий составляет 45 календарных дней с момента назначения (статья 8.2). При отсутствии, снятии или невозможности исполнения полномочий Спикера их временно осуществляет Заместитель до избрания нового Спикера (статья 10).",
-    "Если избранный Спикер является действующим сенатором, он утрачивает мандат (статья 8.1); Заместителя Спикера назначает Спикер (статья 8.4). В составе на конец заседания Yad Montenegro также указан представителем Правительства; отдельной отметки об утрате его мандата нет.",
+    "Статья 8 Конституционного закона «О Сенате штата Сан-Андреас» предусматривает избрание Спикера и освобождение его от должности голосованием на заседании Сената. Срок полномочий составляет 45 календарных дней с момента назначения (статья 8.2). Закон не устанавливает отдельную процедуру или акт, по которому уходящий Спикер сдаёт полномочия, а преемник отдельно их принимает; материалы заседания не подтверждают, что такая передача была оформлена отдельно.",
+    "Заместитель Спикера назначается Спикером (статья 8.4). По статье 8.3 Заместитель осуществляет полномочия Спикера в период его отсутствия, а также ведёт заседания и выполняет связанные с работой Сената задачи по поручению Спикера. Если избранного Спикера нет, он снят с должности или не может исполнять полномочия, их осуществляет Заместитель — до избрания нового Спикера либо окончания препятствующих обстоятельств (статья 10).",
+    "Если избранный Спикер является действующим сенатором, он утрачивает мандат (статья 8.1). В составе на конец заседания Yad Montenegro также указан представителем Правительства; отдельной отметки об утрате его мандата нет.",
 )
 
 NOTES = (
+    "В графе «Результат» значения «Принято» и «Не принято» обозначают преобладающий вариант завершённого опроса, а не самостоятельное юридическое решение. У открытых опросов итог не определён.",
     "В тексте ACT.341 наименование изменяемого закона оставлено незаполненным. Отдельное решение о согласовании проекта не указано.",
     "Отдельное предложение Губернатора Arkadiy Barnaulov о назначении Merkyla Justice не тождественно голосованию о выборе Вице-Спикера: Merkyla Justice получила 5 голосов, Marcus Nomad — 9.",
-    "Результаты опросов сами по себе не заменяют оформленное правовое решение. Число голосов не является подтверждением явки или кворума.",
+    "Число голосов не является подтверждением явки или кворума и не заменяет установленную законом численность сенаторов.",
 )
 
 
@@ -183,8 +187,9 @@ def validate_source():
         ("Статья 8. Спикер", "избирается на должность и освобождается от должности голосованием"),
         ("Статья 8.1", "он лишается своего мандата"),
         ("Статья 8.2", "45 календарных дней с момента назначения"),
+        ("Статья 8.3.", "осуществляет полномочия Спикера Сената штата Сан-Андреас в период его отсутствия"),
         ("Статья 8.4.", "назначается Спикером Сената"),
-        ("Статья 10.", "полномочия осуществляет Заместитель Спикера Сената"),
+        ("Статья 10.", "его полномочия осуществляет Заместитель Спикера Сената вплоть до избрания нового Спикера Сената"),
     )
     for heading, phrase in required_rules:
         if not any(section.get("title", "").startswith(heading)
@@ -203,19 +208,35 @@ def _markdown_link(row):
     return f"[{row.title}]({row.url})" if row.url else row.title
 
 
+def result_label(row):
+    if isinstance(row, OpenPoll):
+        return "Открыт"
+    if row.key == "opening":
+        return "Открыто"
+    if row.key == "closing":
+        return "Закрыто"
+    if row.key in {"speaker", "vice-speaker"}:
+        return row.winner
+    return "Принято" if row.winner == "За" else "Не принято"
+
+
+def result_color(row):
+    result = result_label(row)
+    if result == "Не принято":
+        return "rgb(150, 46, 46)"
+    if result == "Открыт":
+        return "rgb(145, 103, 32)"
+    return "rgb(46, 92, 42)"
+
+
 def result_markdown():
     lines = [f"# {BASENAME}", "", "***24 декабря 2026 года***", "", *INTRO,
-             "", "## Результаты завершённых голосований", "",
-             "| Время UTC | Вопрос | Зафиксированные голоса | Всего | Преобладающий вариант |",
+             "", "## Результаты голосований", "",
+             "| Время UTC (голосование / завершение) | Вопрос | Зафиксированные голоса | Всего | Результат |",
              "|---|---|---|---:|---|"]
-    for poll in COMPLETED:
-        lines.append(f"| {poll.time_label} | {_markdown_link(poll)} | {poll.counts} | {poll.total} | {poll.winner} |")
-    lines += ["", "## Опросы, оставшиеся открытыми к закрытию заседания", "",
-              "| Время UTC: опрос / ориентировочное закрытие | Вопрос | Промежуточные голоса | Всего | Состояние |",
-              "|---|---|---|---:|---|"]
-    for poll in OPEN:
-        lines.append(f"| {poll.time_label} | [{poll.title}]({poll.url}) | {poll.counts} | {poll.total} | {poll.status} |")
-    lines += ["", "## Переход полномочий Спикера Сената: Marcus Nomad → Yad Montenegro", ""]
+    for poll in RESULT_ROWS:
+        lines.append(f"| {poll.time_label} | {_markdown_link(poll)} | {poll.counts} | {poll.total} | {result_label(poll)} |")
+    lines += ["", "## Избрание Спикера и нормы о полномочиях", ""]
     lines.extend(SPEAKER_CHANGE)
     lines += [f"[Конституционный закон «О Сенате штата Сан-Андреас»](<{LAW_URL}>).",
               "", "## Иные сведения", "",
@@ -230,23 +251,37 @@ def _bb_link(row):
     return f"[URL='{row.url}']{row.title}[/URL]" if row.url else row.title
 
 
-def _bb_table(rows, *, pending=False):
-    if pending:
-        headers = (("Время UTC: опрос / закрытие ≈", 24), ("Вопрос", 34),
-                   ("Промежуточные голоса", 24), ("Всего", 7), ("Состояние", 11))
-    else:
-        headers = (("Время UTC", 18), ("Вопрос", 38),
-                   ("Голоса по вариантам", 27), ("Всего", 7), ("Результат", 10))
+def _bb_counts(row):
+    parts = row.counts.split(";")
+    colored = []
+    palette = {
+        "За": "rgb(46, 92, 42)",
+        "Против": "rgb(150, 46, 46)",
+        "Воздержался": "rgb(102, 107, 109)",
+    }
+    for part in parts:
+        match = re.match(r"\s*(За|Против|Воздержался)(\s+—\s+.*)", part)
+        if match:
+            color = palette[match.group(1)]
+            colored.append(f"[COLOR={color}]{match.group(1)}{match.group(2)}[/COLOR]")
+        else:
+            colored.append(part.strip())
+    return "; ".join(colored)
+
+
+def _bb_table(rows):
+    headers = (("Время UTC", 22), ("Вопрос", 36), ("Голоса по вариантам", 27),
+               ("Всего", 7), ("Результат", 8))
     out = ['[TABLE width="100%"]', '[TR]']
     for title, width in headers:
-        out.append(f'[td width="{width}%"][CENTER][SIZE=4][B][I]{title}[/I][/B][/SIZE][/CENTER][/td]')
+        out.append(f'[td width="{width}%"][CENTER][SIZE=5][B][I]{title}[/I][/B][/SIZE][/CENTER][/td]')
     out.append('[/TR]')
     for row in rows:
-        values = (row.time_label, _bb_link(row), row.counts, str(row.total),
-                  row.status if pending else row.winner)
+        result = f"[B][COLOR={result_color(row)}]{result_label(row)}[/COLOR][/B]"
+        values = (row.time_label, _bb_link(row), _bb_counts(row), str(row.total), result)
         out.append('[TR]')
         for index, value in enumerate(values):
-            body = f"[SIZE=4]{value}[/SIZE]"
+            body = f"[SIZE=5]{value}[/SIZE]"
             if index in (0, 3, 4):
                 body = f"[CENTER]{body}[/CENTER]"
             out.append(f"[td]{body}[/td]")
@@ -266,12 +301,9 @@ def result_bbcode():
         "[/CENTER]", "",
     ]
     out.extend(f"[SIZE=5]{p}[/SIZE]" for p in INTRO)
-    out += ["", '[CENTER][B][I][SIZE=6]Результаты завершённых голосований[/SIZE][/I][/B][/CENTER]', "",
-            _bb_table(COMPLETED), "",
-            '[CENTER][B][I][SIZE=6]Опросы, оставшиеся открытыми к закрытию заседания[/SIZE][/I][/B][/CENTER]', "",
-            '[SIZE=4]Для каждого опроса указано ориентировочное время закрытия.[/SIZE]', "",
-            _bb_table(OPEN, pending=True), "",
-            '[CENTER][B][I][SIZE=6]Переход полномочий Спикера Сената: Marcus Nomad → Yad Montenegro[/SIZE][/I][/B][/CENTER]', ""]
+    out += ["", '[CENTER][B][I][SIZE=6]Результаты голосований[/SIZE][/I][/B][/CENTER]', "",
+            _bb_table(RESULT_ROWS), "",
+            '[CENTER][B][I][SIZE=6]Избрание Спикера и нормы о полномочиях[/SIZE][/I][/B][/CENTER]', ""]
     out.extend(f"[SIZE=5]{p}[/SIZE]" for p in SPEAKER_CHANGE)
     out += [f"[SIZE=5][URL='{LAW_URL}']Конституционный закон «О Сенате штата Сан-Андреас»[/URL][/SIZE]",
             "", '[CENTER][B][I][SIZE=6]Иные сведения[/SIZE][/I][/B][/CENTER]', "", '[LIST=1]',
@@ -330,29 +362,28 @@ class Painter:
         self.line([(b.LEFT, 725), (b.RIGHT, 725)], fill=b.RULE, width=2)
         return 770
 
-    def paragraph(self, y, text, size=34, after=14):
+    def paragraph(self, y, text, size=36, after=16):
         return self.rich(self.base.LEFT, y, text, self.base.BODY_W, size,
                          self.base.INK, line_height=round(size * 1.42)) + after
 
     def heading(self, y, title):
-        self.text(self.base.LEFT, y, title, "b", 39, self.base.GREEN_D)
-        self.line([(self.base.LEFT, y + 57), (self.base.RIGHT, y + 57)], width=3)
-        return y + 75
+        self.text(self.base.LEFT, y, title, "b", 41, self.base.GREEN_D)
+        self.line([(self.base.LEFT, y + 59), (self.base.RIGHT, y + 59)], width=3)
+        return y + 77
 
-    def table(self, y, rows, *, pending=False):
+    def table(self, y, rows):
         b = self.base
-        widths = (405, 900, 730, 120, 365) if pending else (270, 1010, 760, 120, 360)
+        widths = (405, 900, 730, 120, 365)
         assert sum(widths) == b.BODY_W
-        heads = (("Опрос / закрытие ≈ UTC", "Вопрос", "Промежуточные голоса", "Всего", "Состояние")
-                 if pending else ("Время UTC", "Вопрос", "Голоса по вариантам", "Всего", "Результат"))
+        heads = ("Время UTC", "Вопрос", "Голоса по вариантам", "Всего", "Результат")
         pad = 16
-        head_h = 70
+        head_h = 74
         self.rectangle((b.LEFT, y, b.RIGHT, y + head_h), fill=b.SHADE)
         self.line([(b.LEFT, y), (b.RIGHT, y)], fill=b.GREEN_D, width=4)
         x = b.LEFT
         for title, width in zip(heads, widths):
-            fs = 27 if self.width(title, "b", 27) <= width - 2 * pad else 23
-            self.text(x + (width - self.width(title, "b", fs)) / 2, y + 18,
+            fs = 29 if self.width(title, "b", 29) <= width - 2 * pad else 25
+            self.text(x + (width - self.width(title, "b", fs)) / 2, y + 19,
                       title, "b", fs, b.GREEN_D)
             x += width
         y += head_h
@@ -360,35 +391,41 @@ class Painter:
             time = row.time_label
             title = f"[B]{row.title.split(' — ', 1)[0]}[/B] — {row.title.split(' — ', 1)[1]}" if " — " in row.title else f"[B]{row.title}[/B]"
             counts = row.counts
-            final = row.status if pending else row.winner
-            tlines = self.lines(time, widths[0] - 2 * pad, 24)
-            qlines = self.lines(title, widths[1] - 2 * pad, 34)
-            clines = self.lines(counts, widths[2] - 2 * pad, 30)
-            flines = self.lines(final, widths[4] - 2 * pad, 29)
-            row_h = max(2 * pad + len(tlines) * 35,
-                        2 * pad + len(qlines) * 45,
-                        2 * pad + len(clines) * 42,
-                        2 * pad + len(flines) * 40, 78)
+            final = result_label(row)
+            tlines = self.lines(time, widths[0] - 2 * pad, 26)
+            qlines = self.lines(title, widths[1] - 2 * pad, 36)
+            clines = self.lines(counts, widths[2] - 2 * pad, 32)
+            flines = self.lines(final, widths[4] - 2 * pad, 31)
+            row_h = max(2 * pad + len(tlines) * 38,
+                        2 * pad + len(qlines) * 48,
+                        2 * pad + len(clines) * 45,
+                        2 * pad + len(flines) * 42, 82)
             self.line([(b.LEFT, y + row_h), (b.RIGHT, y + row_h)], width=2)
             time_width = max(line_width for _, line_width in tlines)
             self.rich(b.LEFT + (widths[0] - time_width) / 2,
-                      y + (row_h - len(tlines) * 35) / 2,
-                      time, widths[0] - 2 * pad, 24, b.INK, line_height=35)
+                      y + (row_h - len(tlines) * 38) / 2,
+                      time, widths[0] - 2 * pad, 26, b.INK, line_height=38)
             qx = b.LEFT + widths[0] + pad
-            self.rich(qx, y + pad, title, widths[1] - 2 * pad, 34,
-                      b.INK, line_height=45)
+            self.rich(qx, y + pad, title, widths[1] - 2 * pad, 36,
+                      b.INK, line_height=48)
             cx = b.LEFT + widths[0] + widths[1] + pad
-            self.rich(cx, y + pad, counts, widths[2] - 2 * pad, 30,
-                      b.INK, line_height=42)
+            self.rich(cx, y + pad, counts, widths[2] - 2 * pad, 32,
+                      b.INK, line_height=45)
             tx = b.LEFT + sum(widths[:3])
             total = str(row.total)
-            self.text(tx + (widths[3] - self.width(total, "r", 34)) / 2,
-                      y + (row_h - 34) / 2, total, "r", 34, b.INK)
+            self.text(tx + (widths[3] - self.width(total, "r", 36)) / 2,
+                      y + (row_h - 36) / 2, total, "r", 36, b.INK)
             fx = b.LEFT + sum(widths[:4]) + pad
-            final_height = len(flines) * 40
+            final_height = len(flines) * 42
+            if final == "Не принято":
+                final_color = b.RED
+            elif final == "Открыт":
+                final_color = b.AMBER
+            else:
+                final_color = b.GREEN_D
             self.rich(fx, y + (row_h - final_height) / 2, final,
-                      widths[4] - 2 * pad, 29, b.AMBER if pending else b.GREEN_D,
-                      "b", line_height=40)
+                      widths[4] - 2 * pad, 31, final_color,
+                      "b", line_height=42)
             y += row_h
         return y + 25
 
@@ -403,25 +440,21 @@ def draw_document(painter):
     y = painter.header()
     for intro in INTRO:
         y = painter.paragraph(y, intro)
-    y = painter.heading(y + 20, "I.  РЕЗУЛЬТАТЫ ЗАВЕРШЁННЫХ ГОЛОСОВАНИЙ")
-    y = painter.table(y, COMPLETED)
-    y = painter.heading(y + 20, "II.  ОПРОСЫ, ОСТАВШИЕСЯ ОТКРЫТЫМИ")
-    y = painter.paragraph(y, "Ориентировочное время закрытия указано в таблице; фактическое время может отличаться.",
-                          size=31, after=10)
-    y = painter.table(y, OPEN, pending=True)
-    y = painter.heading(y + 20, "III.  ПЕРЕХОД ПОЛНОМОЧИЙ СПИКЕРА СЕНАТА")
+    y = painter.heading(y + 20, "I.  РЕЗУЛЬТАТЫ ГОЛОСОВАНИЙ")
+    y = painter.table(y, RESULT_ROWS)
+    y = painter.heading(y + 20, "II.  ИЗБРАНИЕ СПИКЕРА И НОРМЫ О ПОЛНОМОЧИЯХ")
     for paragraph in SPEAKER_CHANGE:
-        y = painter.paragraph(y, paragraph, size=32, after=16)
+        y = painter.paragraph(y, paragraph, size=34, after=16)
     y = painter.paragraph(y, "Конституционный закон «О Сенате штата Сан-Андреас», статьи 8, 8.1, 8.2, 8.4 и 10.",
-                          size=30, after=14)
-    y = painter.heading(y + 12, "IV.  ИНЫЕ СВЕДЕНИЯ И ПРИМЕЧАНИЯ")
+                          size=32, after=14)
+    y = painter.heading(y + 12, "III.  ИНЫЕ СВЕДЕНИЯ И ПРИМЕЧАНИЯ")
     other = (
         "ACT.335 отозван; ACT.339 снят с рассмотрения до начала заседания.",
         "По ACT.340 сообщалось о направлении проекта на согласование в Федеральный суд; результат согласования не указан.",
         *NOTES,
     )
     for i, note in enumerate(other, 1):
-        y = painter.paragraph(y, f"[B]{i}.[/B] {note}", size=30, after=12)
+        y = painter.paragraph(y, f"[B]{i}.[/B] {note}", size=32, after=13)
     return painter.footer(y + 14)
 
 
